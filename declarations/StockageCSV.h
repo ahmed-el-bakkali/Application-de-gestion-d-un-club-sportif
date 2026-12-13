@@ -1,11 +1,15 @@
 #pragma once
 #include <vector>
+#include <memory>
 #include "Adherent.h"
 #include "Seance.h"
 #include "Reservation.h"
 
 using namespace std;
 
-void charger(vector<Adherent>& adherents, vector<Seance>& seances,vector<Reservation>& reservations);
+using ListeSeances = vector<unique_ptr<Seance>>;
 
-bool enregistrer(const vector<Adherent>& adherents, const vector<Seance>& seances,const vector<Reservation>& reservations);
+void charger(vector<Adherent>& adherents, ListeSeances& seances, vector<Reservation>& reservations);
+
+bool enregistrer(const vector<Adherent>& adherents, const ListeSeances& seances,
+                 const vector<Reservation>& reservations);

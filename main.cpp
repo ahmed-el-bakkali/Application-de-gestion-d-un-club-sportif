@@ -34,11 +34,57 @@ int lireEntier(string question) {
     return 0;
 }
 
+// Renvoie -1 si une partie de la date ou de l'heure contient autre chose que des chiffres.
+int lireChiffres(const string& texte, int debut, int longueur) {
+    int valeur = 0;
+    for (int i = debut; i < debut + longueur; ++i) {
+        if (texte[i] < '0' || texte[i] > '9') return -1;
+        valeur = valeur * 10 + (texte[i] - '0');
+    }
+    return valeur;
+}
+
+bool dateValide(const string& date) {
+    if (date.size() != 10 || date[2] != '/' || date[5] != '/') return false;
+    int jour = lireChiffres(date, 0, 2);
+    int mois = lireChiffres(date, 3, 2);
+    int annee = lireChiffres(date, 6, 4);
+    if (annee < 1 || mois < 1 || mois > 12) return false;
+
+    int joursParMois[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+    if (annee % 400 == 0 || (annee % 4 == 0 && annee % 100 != 0)) {
+        joursParMois[1] = 29;
+    }
+    return jour >= 1 && jour <= joursParMois[mois - 1];
+}
+
+string lireDate(string question) {
+    string date;
+    while (cout << question && getline(cin, date)) {
+        if (dateValide(date)) return date;
+        cout << "Date invalide. Saisissez une date existante au format JJ/MM/AAAA.\n";
+    }
+    return "";
+}
+
+string lireHeure() {
+    string heure;
+    while (cout << "Heure (HH:MM) : " && getline(cin, heure)) {
+        if (heure.size() == 5 && heure[2] == ':') {
+            int h = lireChiffres(heure, 0, 2);
+            int m = lireChiffres(heure, 3, 2);
+            if (h >= 0 && h < 24 && m >= 0 && m < 60) return heure;
+        }
+        cout << "Heure invalide. Saisissez une heure de 00:00 a 23:59 (HH:MM).\n";
+    }
+    return "";
+}
+
 void ajouterAdherent(vector<Adherent>& adherents) {
     string prenom = lireTexte("Prenom : ");
     string nom = lireTexte("Nom de famille : ");
     int age = lireEntier("Age : ");
-    string dateInscription = lireTexte("Date d'inscription (JJ/MM/AAAA) : ");
+    string dateInscription = lireDate("Date d'inscription (JJ/MM/AAAA) : ");
     if (!cin) return;
     int id = 1;
     if (!adherents.empty()) id = adherents.back().getIdAdherent() + 1;
@@ -55,25 +101,37 @@ void listerAdherents(const vector<Adherent>& adherents) {
     }
 }
 
-void ajouterSeance(vector<Seance>& seances) {
+void ajouterSeance(ListeSeances& seances) {
     string sport = lireTexte("Sport : ");
-    string date = lireTexte("Date (JJ/MM/AAAA) : ");
-    string heure = lireTexte("Heure (HH:MM) : ");
+    string date = lireDate("Date (JJ/MM/AAAA) : ");
+    string heure = lireHeure();
     if (!cin) return;
 
     int id = 1;
-    if (!seances.empty()) id = seances.back().getIdSeance() + 1;
-    int capacite = lireEntier("Nombre maximal d'adherents : ");
-    if (!cin) return;
-    seances.push_back(Seance(id, sport, date, heure, capacite));
+    if (!seances.empty()) id = seances.back()->getIdSeance() + 1;
+    int type;
+    do {
+        type = lireEntier("Type de seance (1. Collective, 2. Individuelle) : ");
+        if (!cin) return;
+        if (type > 2) cout << "Choix invalide.\n";
+    } while (type > 2);
+
+    if (type == 1) {
+        int capacite = lireEntier("Nombre maximal d'adherents : ");
+        if (!cin) return;
+        seances.push_back(make_unique<SeanceCollective>(id, sport, date, heure, capacite));
+    } else {
+        seances.push_back(make_unique<SeanceIndividuelle>(id, sport, date, heure));
+    }
     cout << "Seance ajoutee avec l'ID " << id << ".\n";
 }
 
-void listerSeances(const vector<Seance>& seances) {
+void listerSeances(const ListeSeances& seances) {
     if (seances.empty()) cout << "Aucune seance.\n";
-    for (const Seance& s : seances) {
+    for (const auto& ptr : seances) {
+        const Seance& s = *ptr;
         cout << s.getIdSeance() << " - " << s.getSport() << " le " << s.getDate() << " a " << s.getHeure()
-             << " | Maximum d'adherents : " << s.getCapacite() << '\n';
+             << " | Type : " << s.getType() << " | Maximum d'adherents : " << s.getCapacite() << '\n';
     }
 }
 
@@ -102,7 +160,7 @@ bool reservationPossible(int idAdherent, const Seance& seance,
     return true;
 }
 
-void reserver(const vector<Adherent>& adherents, const vector<Seance>& seances,
+void reserver(const vector<Adherent>& adherents, const ListeSeances& seances,
               vector<Reservation>& reservations) {
     int idAdherent = lireEntier("ID de l'adherent : ");
     int idSeance = lireEntier("ID de la seance : ");
@@ -110,9 +168,9 @@ void reserver(const vector<Adherent>& adherents, const vector<Seance>& seances,
         cout << "Adherent introuvable.\n";
         return;
     }
-    for (const Seance& seance : seances) {
-        if (seance.getIdSeance() == idSeance) {
-            if (reservationPossible(idAdherent, seance, reservations)) {
+    for (const auto& seance : seances) {
+        if (seance->getIdSeance() == idSeance) {
+            if (reservationPossible(idAdherent, *seance, reservations)) {
                 reservations.push_back(Reservation(idAdherent, idSeance));
                 cout << "Reservation ajoutee.\n";
             }
@@ -144,7 +202,7 @@ void menuAdherents(vector<Adherent>& adherents) {
     }
 }
 
-void menuSeances(vector<Seance>& seances) {
+void menuSeances(ListeSeances& seances) {
     while (cin) {
         cout << "\n--- Seances ---\n"
              << "1. Ajouter une seance\n"
@@ -159,7 +217,7 @@ void menuSeances(vector<Seance>& seances) {
     }
 }
 
-void menuReservations(const vector<Adherent>& adherents, const vector<Seance>& seances,
+void menuReservations(const vector<Adherent>& adherents, const ListeSeances& seances,
                       vector<Reservation>& reservations) {
     while (cin) {
         cout << "\n--- Reservations ---\n"
@@ -177,7 +235,7 @@ void menuReservations(const vector<Adherent>& adherents, const vector<Seance>& s
 
 int main() {
     vector<Adherent> adherents;
-    vector<Seance> seances;
+    ListeSeances seances;
     vector<Reservation> reservations;
     charger(adherents, seances, reservations);
 
