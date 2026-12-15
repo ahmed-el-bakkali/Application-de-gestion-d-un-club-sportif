@@ -9,8 +9,8 @@
 using namespace std;
 
 void charger(vector<Adherent>& adherents, ListeSeances& seances, vector<Reservation>& reservations) {
-    
 
+    
     ifstream fichierAdherents("stockage/adherents.csv");
     int id, age;
     string prenom, nom, dateInscription;
@@ -131,8 +131,8 @@ bool remplacerFichiers() {
 }
 
 bool enregistrer(const vector<Adherent>& adherents, const ListeSeances& seances,
-                 const vector<Reservation>& reservations) {
-    // Ne jamais ecraser une sauvegarde laissee par un enregistrement interrompu.
+                const vector<Reservation>& reservations) {
+    
     for (const string& nom : fichiers) {
         if (!absent(nom + ".bak") || !absent(nom + ".tmp")) {
             cerr << "Verifiez les fichiers .bak et .tmp de " << nom << '\n';

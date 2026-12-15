@@ -11,5 +11,4 @@ using ListeSeances = vector<unique_ptr<Seance>>;
 
 void charger(vector<Adherent>& adherents, ListeSeances& seances, vector<Reservation>& reservations);
 
-bool enregistrer(const vector<Adherent>& adherents, const ListeSeances& seances,
-                 const vector<Reservation>& reservations);
+bool enregistrer(const vector<Adherent>& adherents, const ListeSeances& seances, const vector<Reservation>& reservations);
