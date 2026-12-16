@@ -17,22 +17,22 @@ public:
     string getSport() const;
     string getDate() const;
     string getHeure() const;
-    virtual int getCapacite() const = 0;
+    virtual string getCapacite() const = 0;
     virtual string getType() const = 0;
 };
 
 class SeanceCollective : public Seance {
-    int capacite;
+    string capacite;
 
 public:
-    SeanceCollective(int id, string sport, string date, string heure, int capacite);
-    int getCapacite() const override;
+    SeanceCollective(int id, string sport, string date, string heure, string capacite);
+    string getCapacite() const override;
     string getType() const override;
 };
 
 class SeanceIndividuelle : public Seance {
 public:
     using Seance::Seance;
-    int getCapacite() const override;
+    string getCapacite() const override;
     string getType() const override;
 };

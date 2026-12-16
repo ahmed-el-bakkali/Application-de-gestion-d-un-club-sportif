@@ -1,12 +1,15 @@
 #pragma once
+#include <string>
+
+using namespace std;
 
 class Reservation {
-    int idAdherent;
-    int idSeance;
+    string idAdherent;
+    string idSeance;
 
 public:
-    Reservation(int idAdherent, int idSeance);
+    Reservation(string idAdherent, string idSeance);
 
-    int getIdAdherent() const;
-    int getIdSeance() const;
+    string getIdAdherent() const;
+    string getIdSeance() const;
 };

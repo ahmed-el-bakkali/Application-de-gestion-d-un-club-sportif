@@ -1,11 +1,14 @@
 #include "../declarations/Reservation.h"
 
-Reservation::Reservation(int idAdherent, int idSeance): idAdherent(idAdherent), idSeance(idSeance) {}
+Reservation::Reservation(string idAdherent, string idSeance){
+    this->idAdherent = idAdherent;
+    this->idSeance = idSeance;
+}
 
-int Reservation::getIdAdherent() const {
+string Reservation::getIdAdherent() const {
     return idAdherent;
 }
 
-int Reservation::getIdSeance() const {
+string Reservation::getIdSeance() const {
     return idSeance;
 }

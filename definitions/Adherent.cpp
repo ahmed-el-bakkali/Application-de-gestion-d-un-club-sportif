@@ -2,8 +2,13 @@
 
 using namespace std;
 
-Adherent::Adherent(int idAdherent, string prenom, string nom,int age, string dateInscription)
-    : idAdherent(idAdherent), prenom(prenom), nom(nom), age(age),dateInscription(dateInscription) {}
+Adherent::Adherent(int idAdherent, string prenom, string nom, string age, string dateInscription){
+    this->idAdherent = idAdherent;
+    this->prenom = prenom;
+    this->nom = nom;
+    this->age = age;
+    this->dateInscription = dateInscription;
+}
 
 int Adherent::getIdAdherent() const {
     return idAdherent;
@@ -17,7 +22,7 @@ string Adherent::getNom() const {
     return nom;
 }
 
-int Adherent::getAge() const {
+string Adherent::getAge() const {
     return age;
 }
 

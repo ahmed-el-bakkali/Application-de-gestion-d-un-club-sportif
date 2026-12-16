@@ -1,4 +1,3 @@
-#include "declarations/StockageCSV.h"
 #include "declarations/fct_main.h"
 #include <iostream>
 
@@ -10,28 +9,22 @@ int main() {
     vector<Reservation> reservations;
     charger(adherents, seances, reservations);
 
-    bool quitter = false;
-    while (cin && !quitter) {
+    while (cin) {
         cout << "\n--- Club sportif ---\n"
              << "1. Gestion des adherents\n"
              << "2. Gestion des seances\n"
              << "3. Gestion des reservations\n"
              << "4. Enregistrer et quitter\n";
-        int choix = lireEntier("Votre choix : ");
-        if (!cin) break;
-        switch (choix) {
-            case 1: menuAdherents(adherents); break;
-            case 2: menuSeances(seances); break;
-            case 3: menuReservations(adherents, seances, reservations); break;
-            case 4:
-                if (enregistrer(adherents, seances, reservations)) {
-                    cout << "Donnees enregistrees.\n";
-                    quitter = true;
-                } else {
-                    cout << "Erreur d'enregistrement dans le dossier stockage.\n";
-                }
-                break;
-            default: cout << "Choix invalide.\n";
+
+        string choix;
+        cout << "Votre choix : ";
+        cin >> choix;
+        if (choix == "1") menuAdherents(adherents);
+        if (choix == "2") menuSeances(seances);
+        if (choix == "3") menuReservations(seances, reservations);
+        if (choix == "4") {
+            enregistrer(adherents, seances, reservations);
+            break;
         }
     }
     return 0;

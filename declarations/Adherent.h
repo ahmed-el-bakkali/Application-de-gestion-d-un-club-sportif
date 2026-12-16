@@ -8,16 +8,16 @@ class Adherent {
     int idAdherent;
     string prenom;
     string nom;
-    int age;
+    string age;
     string dateInscription;
 
 public:
 
-    Adherent(int idAdherent, string prenom, string nom, int age, string dateInscription);
+    Adherent(int idAdherent, string prenom, string nom, string age, string dateInscription);
     int getIdAdherent() const;
     string getPrenom() const;
     string getNom() const;
-    int getAge() const;
+    string getAge() const;
     string getDateInscription() const;
     
 };
