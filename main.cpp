@@ -1,31 +1,47 @@
-#include "declarations/fct_main.h"
-#include <iostream>
+#include <QApplication>
+#include <QIcon>
+#include <QStyleFactory>
 
-using namespace std;
+#include "declarations/ApiClient.h"
+#include "declarations/LoginWindow.h"
+#include "declarations/Theme.h"
+#include "mainwindow.h"
 
-int main() {
-    vector<Adherent> adherents;
-    ListeSeances seances;
-    vector<Reservation> reservations;
-    charger(adherents, seances, reservations);
+int main(int argc, char *argv[])
+{
+    QApplication app(argc, argv);
+    app.setApplicationName("Club Sportif");
+    app.setWindowIcon(QIcon(":/assets/logo_rooster.png"));
+    app.setStyle(QStyleFactory::create("Fusion"));
+    app.setStyleSheet(Theme::darkStyleSheet());
 
-    while (cin) {
-        cout << "\n--- Club sportif ---\n"
-             << "1. Gestion des adherents\n"
-             << "2. Gestion des seances\n"
-             << "3. Gestion des reservations\n"
-             << "4. Enregistrer et quitter\n";
+    ApiClient api;
+    api.setBaseUrl(qEnvironmentVariable("CLUB_API_URL", "http://localhost/club_api/index.php"));
 
-        string choix;
-        cout << "Votre choix : ";
-        cin >> choix;
-        if (choix == "1") menuAdherents(adherents);
-        if (choix == "2") menuSeances(seances);
-        if (choix == "3") menuReservations(seances, reservations);
-        if (choix == "4") {
-            enregistrer(adherents, seances, reservations);
+    while (true) {
+        LoginWindow login(&api);
+        if (login.exec() != QDialog::Accepted) {
+            break;
+        }
+
+        auto user = login.takeUser();
+        if (!user) {
+            break;
+        }
+
+        bool wantLogout = false;
+        MainWindow window(&api, std::move(user));
+        QObject::connect(&window, &MainWindow::logoutRequested, &app, [&wantLogout, &window]() {
+            wantLogout = true;
+            window.close();
+        });
+        window.show();
+        app.exec();
+
+        if (!wantLogout) {
             break;
         }
     }
+
     return 0;
 }
